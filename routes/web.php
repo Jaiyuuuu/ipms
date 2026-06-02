@@ -158,3 +158,8 @@ Route::post('/logout', function () {
     Auth::logout();
     return redirect('/');
 })->name('logout');
+
+Route::get('/force-logout', function () {
+    Auth::logout();
+    return redirect('/login');
+});

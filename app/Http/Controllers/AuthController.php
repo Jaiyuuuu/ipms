@@ -9,27 +9,25 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // SHOW LOGIN PAGE
     public function showLogin()
     {
-        return view('index'); // or change to login if you rename it
+        return view('index');
     }
 
-    // SHOW REGISTER PAGE
     public function showRegister()
     {
-        return view('register'); // your register blade file
+        return view('register'); 
     }
 
-    // REGISTER USER
     public function register(Request $request)
     {
+        // STRICT VALIDATION: Removed vp and president
         $request->validate([
             'firstName' => 'required|string|max:255',
             'lastName' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6',
-            'role' => 'required|in:admin,hr,faculty,staff,evaluator,head,dean,director,vp,president,it',
+            'role' => 'required|in:admin,hr,faculty,staff,evaluator,head,dean,director,it',
         ]);
 
         $fullName = trim($request->firstName.' '.$request->lastName);
@@ -44,69 +42,35 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', 'Account created successfully');
     }
 
-    // LOGIN USER
     public function login(Request $request)
     {
-        $request->validate([
+        $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required'
         ]);
 
-        $credentials = $request->only('email', 'password');
-
+        // Secure Authentication Attempt
         if (Auth::attempt($credentials)) {
+            
+            // Prevent Session Fixation
+            $request->session()->regenerate();
 
-            $user = Auth::user();
-
-            // ROLE REDIRECT
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard');
-            }
-
-            if ($user->role === 'hr') {
-                return redirect()->route('hr.dashboard');
-            }
-
-            if ($user->role === 'faculty') {
-                return redirect()->route('faculty.dashboard');
-            }
-
-            if ($user->role === 'staff') {
-                return redirect()->route('staff.dashboard');
-            }
-
-            if ($user->role === 'evaluator') {
-                return redirect()->route('evaluator.dashboard');
-            }
-
-            if ($user->role === 'dean') {
-                return redirect()->route('dean.dashboard');
-            }
-
-            if ($user->role === 'head') {
-                return redirect()->route('head.dashboard');
-            }
-
-            if ($user->role === 'vp') {
-                return redirect()->route('vp.dashboard');
-            }
-
-            if ($user->role === 'president') {
-                return redirect()->route('president.dashboard');
-            }
-
-            return redirect('/');
+            // Delegate role redirection strictly to routes/web.php
+            return redirect()->intended('dashboard');
         }
 
+        // Generic error to prevent Username Enumeration attacks
         return back()->withErrors([
-            'email' => 'Invalid email or password'
-        ]);
+            'email' => 'The provided credentials do not match our records.'
+        ])->onlyInput('email');
     }
 
-    // LOGOUT
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        
         return redirect()->route('login');
     }
 }
