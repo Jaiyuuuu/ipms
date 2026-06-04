@@ -1,75 +1,48 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Evaluator / Supervisor Dashboard')
+@section('title', 'Supervisor Dashboard')
 
 @section('content')
-    <section id="dashboard" class="section content-section active">
-        <div class="dashboard-top">
-            <h1>Evaluator / Supervisor Dashboard</h1>
-            <p>Review employee performance, approve evaluations, and manage supervisory feedback.</p>
+    <section class="section content-section active">
+        
+        <div style="background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%); border-radius: 12px; padding: 30px; color: white; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h1 style="margin: 0 0 10px 0; font-size: 24px;">Welcome back, {{ Auth::user()->name }}</h1>
+            <p style="margin: 0; color: #e8f8f5; font-size: 15px;">Supervisor Dashboard &bull; Manage staff performance, review accomplishments, and assign ratings.</p>
         </div>
 
-        <div class="cards">
-            <div class="card">
-                <h3>Employees Under Supervision</h3>
-                <p>28</p>
+        @if(isset($pendingSupervisorIpcr) && $pendingSupervisorIpcr > 0)
+            <div style="background: #e8f8f5; border-left: 4px solid #1abc9c; padding: 16px 20px; border-radius: 6px; margin-bottom: 30px; display: flex; align-items: center;">
+                <strong style="color: #117864; margin-right: 10px;">Review Required:</strong>
+                <span style="color: #117864;">There are {{ $pendingSupervisorIpcr }} staff IPCR submission(s) awaiting your official rating.</span>
             </div>
-            <div class="card">
-                <h3>Pending Reviews</h3>
-                <p>12</p>
+        @endif
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #1abc9c;">{{ $pendingSupervisorIpcr ?? 0 }}</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">Pending Staff Reviews</p>
             </div>
-            <div class="card">
-                <h3>Approved Evaluations</h3>
-                <p>14</p>
-            </div>
-            <div class="card">
-                <h3>Rejected Evaluations</h3>
-                <p>3</p>
-            </div>
-            <div class="card">
-                <h3>Upcoming Deadlines</h3>
-                <p>2</p>
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #f39c12;">{{ $myPendingIpcr ?? 0 }}</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">My IPCRs Pending Director</p>
             </div>
         </div>
-    </section>
 
-    <section id="reviews" class="section">
-        <h2>Employee Reviews</h2>
-        <p>Review IPCR submissions and provide supervisor feedback.</p>
-        <ul>
-            <li>Open employee submissions</li>
-            <li>Leave ratings and comments</li>
-            <li>Approve or request revisions</li>
-        </ul>
-    </section>
+        <h2 style="font-size: 18px; color: #2c3e50; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Workflow Actions</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            
+            <a href="{{ route('supervisor.ipcr.index') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #1abc9c;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Review Staff IPCRs</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Access the staff evaluation queue. Review accomplishments, assign Q/E/T ratings, and forward to the Director.</p>
+                <span style="color: #1abc9c; font-weight: 600; font-size: 13px;">Open Queue &rarr;</span>
+            </a>
 
-    <section id="approvals" class="section">
-        <h2>Approvals</h2>
-        <p>Approve performance ratings and finalize evaluation results.</p>
-        <ul>
-            <li>Approve pending evaluations</li>
-            <li>Track submitted forms</li>
-            <li>View approval history</li>
-        </ul>
-    </section>
+            <a href="{{ route('supervisor.ipcr.create') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #34495e;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Submit My IPCR</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Draft and submit your own personal Performance Commitment Report for evaluation by the Director.</p>
+                <span style="color: #34495e; font-weight: 600; font-size: 13px;">Start Draft &rarr;</span>
+            </a>
 
-    <section id="monitoring" class="section">
-        <h2>Monitoring</h2>
-        <p>Monitor activity and progress for supervised staff.</p>
-        <ul>
-            <li>Track submission timelines</li>
-            <li>Monitor overdue tasks</li>
-            <li>View performance trends</li>
-        </ul>
-    </section>
-
-    <section id="reports" class="section">
-        <h2>Reports</h2>
-        <p>Generate supervisor-level performance summaries.</p>
-        <ul>
-            <li>Review staff performance summary</li>
-            <li>View evaluation completion rates</li>
-            <li>Export supervised employee reports</li>
-        </ul>
+        </div>
     </section>
 @endsection

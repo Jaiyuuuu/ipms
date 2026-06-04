@@ -10,7 +10,17 @@ class DashboardController extends Controller
 {
     public function admin()
     {
-        return view('admin.dashboard', ['role' => 'admin']);
+        $totalUsers = \App\Models\User::count();
+        $pendingSystemWide = \App\Models\IpcrForm::where('status', 'like', 'Pending%')->count();
+        
+        $totalIpcrSubmitted = \App\Models\IpcrForm::count();
+        // Calculate rough estimate of non-submitters
+        $notSubmitted = $totalUsers - $totalIpcrSubmitted; 
+        if ($notSubmitted < 0) $notSubmitted = 0;
+
+        $activePeriod = 'Jan–Jun 2026';
+
+        return view('admin.dashboard', compact('totalUsers', 'pendingSystemWide', 'notSubmitted', 'activePeriod'));
     }
 
     public function faculty()
@@ -23,67 +33,95 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function evaluator()
+    public function supervisor()
     {
-        return view('evaluator.dashboard', ['role' => 'evaluator']);
+        $pendingSupervisorIpcr = \App\Models\IpcrForm::where('status', 'Pending Supervisor Approval')->count();
+        $myPendingIpcr = \App\Models\IpcrForm::where('user_id', Auth::id())
+            ->where('status', 'Pending Director Approval') // Assuming Supervisors report to a Director
+            ->count();
+
+        return view('supervisor.dashboard', compact('pendingSupervisorIpcr', 'myPendingIpcr'));
     }
 
-    public function dean()
-    {
-        return view('dean.dashboard', [
-            'role' => 'dean',
-            'pendingDeanIpcr' => IpcrForm::where('status', 'Pending Dean Approval')->count(),
-        ]);
+    public function head() {
+        $pendingHeadIpcr = \App\Models\IpcrForm::whereIn('status', ['Pending Program Head Approval', 'Rejected by Program Head'])->count();
+        $myPendingOpcr = \App\Models\OpcrForm::where('user_id', Auth::id())->where('status', 'Pending Dean Approval')->count();
+        return view('head.dashboard', compact('pendingHeadIpcr', 'myPendingOpcr'));
     }
 
-    public function director()
-    {
-        $totalIpcr = IpcrForm::count();
-        $pendingIpcr = IpcrForm::whereIn('status', ['Pending Program Head Approval', 'Pending Dean Approval'])->count();
-        $approvedIpcr = IpcrForm::where('status', 'Approved')->count();
-        $rejectedIpcr = IpcrForm::whereIn('status', ['Rejected by Program Head', 'Rejected by Dean'])->count();
-        $averageRating = IpcrForm::whereNotNull('final_rating')->avg('final_rating');
-
-        return view('director.dashboard', [
-            'role' => 'director',
-            'totalIpcr' => $totalIpcr,
-            'pendingIpcr' => $pendingIpcr,
-            'approvedIpcr' => $approvedIpcr,
-            'rejectedIpcr' => $rejectedIpcr,
-            'averageRating' => $averageRating,
-        ]);
+    public function dean() {
+        $pendingDeanIpcr = \App\Models\IpcrForm::where('status', 'Pending Dean Approval')->count();
+        $myPendingOpcr = \App\Models\OpcrForm::where('user_id', Auth::id())->where('status', 'Pending VP Approval')->count();
+        return view('dean.dashboard', compact('pendingDeanIpcr', 'myPendingOpcr'));
     }
 
-    public function head()
-    {
-        return view('head.dashboard', [
-            'role' => 'head',
-            'pendingHeadIpcr' => IpcrForm::whereIn('status', ['Pending Program Head Approval', 'Rejected by Program Head'])->count(),
-        ]);
+    public function director() {
+        $pendingDirectorIpcr = \App\Models\IpcrForm::where('status', 'Pending Director Approval')->count();
+        $myPendingOpcr = \App\Models\OpcrForm::where('user_id', Auth::id())->where('status', 'Pending VP Approval')->count();
+        return view('director.dashboard', compact('pendingDirectorIpcr', 'myPendingOpcr'));
+    }
+
+    public function vp() {
+        // VP reviews OPCRs from Deans and Directors (not IPCRs)
+        $pendingVpReviews = \App\Models\OpcrForm::where('status', 'Pending VP Approval')->count();
+        
+        // VP submits their own OPCR to the President
+        $myPendingOpcr = \App\Models\OpcrForm::where('user_id', Auth::id())->where('status', 'Pending President Approval')->count();
+        
+        return view('vp.dashboard', compact('pendingVpReviews', 'myPendingOpcr'));
+    }
+
+    public function president() {
+        // The President reviews OPCRs from VPs
+        $pendingPresidentOpcr = \App\Models\OpcrForm::where('status', 'Pending President Approval')->count();
+        $approvedForms = \App\Models\OpcrForm::where('status', 'Approved')->count();
+        $myOpcrCount = \App\Models\OpcrForm::where('user_id', Auth::id())->count(); 
+        
+        return view('president.dashboard', compact('pendingPresidentOpcr', 'approvedForms', 'myOpcrCount'));
     }
 
     public function hr()
     {
-        return view('hr.dashboard', ['role' => 'hr']);
+        $approvedFormsCount = \App\Models\IpcrForm::where('status', 'Approved')->count();
+        $myPendingIpcr = \App\Models\IpcrForm::where('user_id', Auth::id())
+            ->whereNotIn('status', ['Approved', 'Draft'])
+            ->count();
+
+        return view('hr.dashboard', compact('approvedFormsCount', 'myPendingIpcr'));
     }
 
     public function staff()
     {
-        return view('staff.dashboard', ['role' => 'staff']);
-    }
+        $userId = Auth::id();
 
-    public function vp()
-    {
-        return view('vp.dashboard', ['role' => 'vp']);
-    }
+        $pendingIpcr = \App\Models\IpcrForm::where('user_id', $userId)
+            ->whereIn('status', ['Pending Supervisor Approval', 'Pending Director Approval'])
+            ->count();
 
-    public function president()
-    {
-        return view('president.dashboard', ['role' => 'president']);
-    }
+        $approvedIpcr = \App\Models\IpcrForm::where('user_id', $userId)
+            ->where('status', 'Approved')
+            ->count();
 
+        $rejectedIpcr = \App\Models\IpcrForm::where('user_id', $userId)
+            ->whereIn('status', ['Rejected by Supervisor', 'Rejected by Director'])
+            ->count();
+
+        return view('staff.dashboard', compact('pendingIpcr', 'approvedIpcr', 'rejectedIpcr'));
+
+    }
     public function it()
     {
-        return view('it.dashboard', ['role' => 'it']);
+        $userId = Auth::id();
+
+        $pendingIpcr = \App\Models\IpcrForm::where('user_id', $userId)
+            ->whereIn('status', ['Pending Supervisor Approval', 'Pending Director Approval'])
+            ->count();
+
+        $approvedIpcr = \App\Models\IpcrForm::where('user_id', $userId)
+            ->where('status', 'Approved')
+            ->count();
+
+        return view('it.dashboard', compact('pendingIpcr', 'approvedIpcr'));
     }
+
 }

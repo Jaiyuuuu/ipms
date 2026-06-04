@@ -45,7 +45,10 @@
             </div>
         @endif
 
-        <form action="{{ $action === 'create' ? route('faculty.ipcr.store') : route('faculty.ipcr.update', $form) }}" method="POST" enctype="multipart/form-data">
+        @php
+            $submitRoute = ($action === 'create') ? route(Auth::user()->role . '.ipcr.store') : route(Auth::user()->role . '.ipcr.update', $form);
+        @endphp
+        <form method="POST" action="{{ $submitRoute }}" enctype="multipart/form-data">
             @csrf
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 8px;">

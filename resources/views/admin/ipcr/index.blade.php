@@ -9,6 +9,31 @@
             <p>Manage all IPCR records across faculty, Program Head, and Dean approvals.</p>
         </div>
 
+        <div style="margin-bottom: 20px; display: flex; align-items: center;">
+            <span style="font-size: 18px; margin-right: 10px;">🔍</span>
+            <input type="text" id="tableSearch" onkeyup="filterTable()" placeholder="Search records by faculty name, period, or status..." style="width: 100%; max-width: 400px; padding: 12px 15px; border: 1px solid #bdc3c7; border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.2s;">
+        </div>
+
+        <script>
+            function filterTable() {
+                const input = document.getElementById("tableSearch");
+                const filter = input.value.toLowerCase();
+                const table = document.querySelector("table");
+                const tr = table.getElementsByTagName("tr");
+
+                for (let i = 1; i < tr.length; i++) {
+                    let row = tr[i];
+                    let textContent = row.textContent || row.innerText;
+                    
+                    if (textContent.toLowerCase().indexOf(filter) > -1) {
+                        row.style.display = ""; 
+                    } else {
+                        row.style.display = "none"; 
+                    }
+                }
+            }
+        </script>
+
         <table style="width:100%; border-collapse:collapse; margin-top:20px;">
             <thead>
                 <tr>

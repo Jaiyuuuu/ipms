@@ -79,9 +79,36 @@
         </div>
 
         @if($form->status === 'Approved')
-            <div style="margin-top:24px;">
-                <a href="{{ route('faculty.ipcr.export', $form) }}" target="_blank" class="card card-link" style="width:auto; padding:12px 20px;">Print Approved Form</a>
+            <div style="margin-top:24px; text-align: right;" class="no-print">
+                <button onclick="window.print()" style="background: #2c3e50; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    Print Official Document
+                </button>
             </div>
         @endif
     </section>
+
+    <style>
+        @media print {
+            /* 1. Hide the sidebar and the print button itself */
+            .sidebar, .no-print { 
+                display: none !important; 
+            }
+            
+            /* 2. Expand the main content to fill the paper */
+            .content-section { 
+                width: 100% !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                box-shadow: none !important; 
+                background: white !important;
+            }
+
+            /* 3. Ensure tables look good on paper */
+            table { page-break-inside: auto; }
+            tr    { page-break-inside: avoid; page-break-after: auto; }
+            
+            /* 4. Remove default browser margins to fit more content */
+            @page { margin: 1cm; }
+        }
+    </style>
 @endsection

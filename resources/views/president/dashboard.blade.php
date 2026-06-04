@@ -1,61 +1,48 @@
 @extends('layouts.dashboard')
 
-@section('title', 'University President Dashboard')
+@section('title', 'President Dashboard')
 
 @section('content')
-    <section id="dashboard" class="section content-section active">
-        <div class="dashboard-top">
-            <h1>University President Dashboard</h1>
-            <p>Oversee institutional performance, governance, and executive priorities.</p>
+    <section class="section content-section active">
+        
+        <div style="background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); border-radius: 12px; padding: 30px; color: white; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h1 style="margin: 0 0 10px 0; font-size: 24px;">Welcome back, {{ Auth::user()->name }}</h1>
+            <p style="margin: 0; color: #f2d7d5; font-size: 15px;">Office of the President &bull; Final executive approval for University performance targets.</p>
         </div>
 
-        <div class="cards">
-            <div class="card">
-                <h3>Institutional KPI Score</h3>
-                <p>91%</p>
+        @if(isset($pendingPresidentOpcr) && $pendingPresidentOpcr > 0)
+            <div style="background: #fdedec; border-left: 4px solid #c0392b; padding: 16px 20px; border-radius: 6px; margin-bottom: 30px; display: flex; align-items: center;">
+                <strong style="color: #c0392b; margin-right: 10px;">Executive Review Required:</strong>
+                <span style="color: #c0392b;">There are {{ $pendingPresidentOpcr }} VP OPCR submission(s) awaiting your final approval.</span>
             </div>
-            <div class="card">
-                <h3>Strategic Goals</h3>
-                <p>5 aligned</p>
+        @endif
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #c0392b;">{{ $pendingPresidentOpcr ?? 0 }}</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">Pending VP OPCRs</p>
             </div>
-            <div class="card">
-                <h3>Policy Approvals</h3>
-                <p>2 pending</p>
-            </div>
-            <div class="card">
-                <h3>Announcements</h3>
-                <p>1 draft</p>
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #27ae60;">{{ $approvedForms ?? 0 }}</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">System Approved OPCRs</p>
             </div>
         </div>
-    </section>
 
-    <section id="institutional-kpis" class="section">
-        <h2>Institutional KPIs</h2>
-        <p>Monitor university-level key performance indicators.</p>
-        <ul>
-            <li>Review academic excellence metrics</li>
-            <li>Track accreditation and compliance</li>
-            <li>Monitor student success indicators</li>
-        </ul>
-    </section>
+        <h2 style="font-size: 18px; color: #2c3e50; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Executive Actions</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            
+            <a href="{{ route('president.opcr.index') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #c0392b;">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Rate VP OPCRs</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Access the executive evaluation queue. Review institutional accomplishments and apply final ratings.</p>
+                <span style="color: #c0392b; font-weight: 600; font-size: 13px;">Open Queue &rarr;</span>
+            </a>
 
-    <section id="governance" class="section">
-        <h2>Governance</h2>
-        <p>Manage executive governance, board requests, and high-level approvals.</p>
-        <ul>
-            <li>Review policy decisions</li>
-            <li>Approve major institutional plans</li>
-            <li>View board and executive action items</li>
-        </ul>
-    </section>
+            <a href="{{ route('president.opcr.create') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #8e44ad;">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Submit University OPCR</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Declare strategic targets, allocate budgets, and submit the master Office Performance Report for the University.</p>
+                <span style="color: #8e44ad; font-weight: 600; font-size: 13px;">Draft OPCR &rarr;</span>
+            </a>
 
-    <section id="announcements" class="section">
-        <h2>Announcements</h2>
-        <p>Distribute university-wide communications and updates.</p>
-        <ul>
-            <li>Create institutional announcements</li>
-            <li>Send executive communications</li>
-            <li>Monitor announcement status</li>
-        </ul>
+        </div>
     </section>
 @endsection

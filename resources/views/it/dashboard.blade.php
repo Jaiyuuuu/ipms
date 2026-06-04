@@ -3,79 +3,49 @@
 @section('title', 'IT Support Dashboard')
 
 @section('content')
-    <section id="dashboard" class="section content-section active">
-        <div class="dashboard-top">
-            <h1>IT Support Dashboard</h1>
-            <p>Monitor system health, support tickets, backups, and maintenance tasks.</p>
+    <section class="section content-section active">
+        
+        <div style="background: linear-gradient(135deg, #222831 0%, #393e46 100%); border-radius: 12px; padding: 30px; color: white; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h1 style="margin: 0 0 10px 0; font-size: 24px;">System Operations &bull; {{ Auth::user()->name }}</h1>
+            <p style="margin: 0; color: #00adb5; font-size: 15px;">IT Support Dashboard &bull; Monitor system health, support tickets, and manage your personal IPCR.</p>
         </div>
 
-        <div class="cards">
-            <div class="card">
-                <h3>Open Tickets</h3>
-                <p>4</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #2ecc71;">ONLINE</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">System Health</p>
             </div>
-            <div class="card">
-                <h3>System Alerts</h3>
-                <p>7</p>
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #e74c3c;">0</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">Open Support Tickets</p>
             </div>
-            <div class="card">
-                <h3>Backup Status</h3>
-                <p>OK</p>
-            </div>
-            <div class="card">
-                <h3>Maintenance Tasks</h3>
-                <p>3</p>
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; text-align: center;">
+                <h3 style="margin: 0; font-size: 32px; color: #00adb5;">{{ $pendingIpcr ?? 0 }}</h3>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600;">My IPCRs Pending Review</p>
             </div>
         </div>
-    </section>
 
-    <section id="support" class="section">
-        <h2>User Technical Support</h2>
-        <p>Resolve user issues and provide system support.</p>
-        <ul>
-            <li>Manage support tickets</li>
-            <li>Respond to user inquiries</li>
-            <li>Track issue resolution status</li>
-        </ul>
-    </section>
+        <h2 style="font-size: 18px; color: #2c3e50; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Technical & Administrative Actions</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            
+            <a href="#" onclick="alert('Support ticketing system slated for Phase 2')" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #e74c3c;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Manage Support Tickets</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Resolve user login issues, fix bugs, and provide technical assistance to platform users.</p>
+                <span style="color: #e74c3c; font-weight: 600; font-size: 13px;">Open Ticketing System &rarr;</span>
+            </a>
 
-    <section id="logs" class="section">
-        <h2>System Logs</h2>
-        <p>Review application logs and error reports.</p>
-        <ul>
-            <li>Monitor login and activity logs</li>
-            <li>Inspect error messages and exceptions</li>
-            <li>Audit system events</li>
-        </ul>
-    </section>
+            <a href="{{ route('it.ipcr.create') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #00adb5;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">Submit My IPCR</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Draft your personal Performance Commitment Report for evaluation by the IT Director.</p>
+                <span style="color: #00adb5; font-weight: 600; font-size: 13px;">Start Draft &rarr;</span>
+            </a>
 
-    <section id="backup" class="section">
-        <h2>Database Backup</h2>
-        <p>Manage database backup and restore operations.</p>
-        <ul>
-            <li>Schedule backups</li>
-            <li>Verify backup health</li>
-            <li>Restore from backup</li>
-        </ul>
-    </section>
+            <a href="{{ route('it.ipcr.index') }}" style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; border-top: 4px solid #34495e;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 18px;">View My Submissions</h3>
+                <p style="color: #7f8c8d; margin: 0 0 15px 0; font-size: 14px; line-height: 1.5;">Check the approval status of your submitted IPCRs, read feedback, and view your final ratings.</p>
+                <span style="color: #34495e; font-weight: 600; font-size: 13px;">Open History &rarr;</span>
+            </a>
 
-    <section id="maintenance" class="section">
-        <h2>Maintenance Monitoring</h2>
-        <p>Track system maintenance and scheduled updates.</p>
-        <ul>
-            <li>Maintain system uptime</li>
-            <li>Monitor service status</li>
-            <li>Plan maintenance windows</li>
-        </ul>
-    </section>
-
-    <section id="notifications" class="section">
-        <h2>Notifications</h2>
-        <p>Receive alerts for system events and support tasks.</p>
-        <ul>
-            <li>System alerts</li>
-            <li>Task reminders</li>
-            <li>User messages</li>
-        </ul>
+        </div>
     </section>
 @endsection

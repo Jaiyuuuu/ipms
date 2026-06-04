@@ -47,7 +47,6 @@
 
         <form method="POST" action="{{ route('dean.ipcr.action', $form) }}">
             @csrf
-            @method('PATCH')
 
             <h2 style="font-size:16px; margin-bottom:12px; color:#5c2d2b;">I. CORE FUNCTIONS</h2>
             <div style="overflow-x:auto; margin-bottom:30px;">
