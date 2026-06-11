@@ -120,7 +120,6 @@
     <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
         @php $unread = auth()->check() ? auth()->user()->unreadNotifications : collect(); @endphp
         
-        <!-- Removed the inline onclick attribute -->
         <button id="notificationBell" style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; width: 100%; padding: 10px 0; margin-bottom: 10px; font-size: 16px;">
             <span style="font-size: 18px; margin-right: 10px;">🔔</span> Notifications
             @if($unread->count() > 0)
@@ -135,7 +134,7 @@
     </div>
 </div>
 
-<di id="notificationDropdown" style="display: none; position: fixed; bottom: 80px; left: 20px; width: 320px; background: white; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 999999; overflow: hidden; border: 1px solid #ddd;">
+<div id="notificationDropdown" style="display: none; position: fixed; bottom: 80px; left: 20px; width: 320px; background: white; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 999999; overflow: hidden; border: 1px solid #ddd;">
     <div style="background: #2c3e50; color: white; padding: 12px 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
         <span>Notifications</span>
         
@@ -145,11 +144,10 @@
                 <button type="submit" style="background: none; border: none; color: #3498db; font-size: 11px; text-decoration: none; cursor: pointer; padding: 0; font-weight: bold;">Mark all read</button>
             </form>
         @endif
-        
     </div>
+    
     <div style="max-height: 300px; overflow-y: auto;">
         @forelse(auth()->check() ? auth()->user()->notifications->take(30) : [] as $notification)
-            
             <a href="{{ route('notifications.click', $notification->id) }}" style="display: block; padding: 12px 15px; border-bottom: 1px solid #eee; text-decoration: none; color: #333; background: {{ $notification->read_at === null ? '#f8f9fa' : 'white' }}; transition: background 0.2s;">
                 <div style="font-size: 13px; line-height: 1.4;">
                     @if($notification->read_at === null) 
@@ -161,7 +159,6 @@
                     {{ $notification->created_at->diffForHumans() }}
                 </div>
             </a>
-
         @empty
             <div style="padding: 20px; text-align: center; color: #7f8c8d; font-size: 13px;">
                 You have no notifications.
@@ -169,3 +166,25 @@
         @endforelse
     </div>
 </div>
+
+<script>
+    // This script ensures the dropdown opens and closes perfectly when the bell is clicked
+    document.addEventListener('DOMContentLoaded', function() {
+        const bell = document.getElementById('notificationBell');
+        const dropdown = document.getElementById('notificationDropdown');
+        
+        if(bell && dropdown) {
+            bell.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (!dropdown.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>

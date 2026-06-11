@@ -120,7 +120,6 @@
     <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
         <?php $unread = auth()->check() ? auth()->user()->unreadNotifications : collect(); ?>
         
-        <!-- Removed the inline onclick attribute -->
         <button id="notificationBell" style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; width: 100%; padding: 10px 0; margin-bottom: 10px; font-size: 16px;">
             <span style="font-size: 18px; margin-right: 10px;">🔔</span> Notifications
             <?php if($unread->count() > 0): ?>
@@ -145,17 +144,22 @@
                 <button type="submit" style="background: none; border: none; color: #3498db; font-size: 11px; text-decoration: none; cursor: pointer; padding: 0; font-weight: bold;">Mark all read</button>
             </form>
         <?php endif; ?>
-        
     </div>
+    
     <div style="max-height: 300px; overflow-y: auto;">
-        <?php $__empty_1 = true; $__currentLoopData = auth()->check() ? auth()->user()->notifications->take(5) : []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notification): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-            <a href="<?php echo e($notification->data['url'] ?? '#'); ?>" style="display: block; padding: 12px 15px; border-bottom: 1px solid #eee; text-decoration: none; color: #333; background: <?php echo e($notification->read_at === null ? '#f8f9fa' : 'white'); ?>; transition: background 0.2s;">
+        <?php $__empty_1 = true; $__currentLoopData = auth()->check() ? auth()->user()->notifications->take(30) : []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notification): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+            <a href="<?php echo e(route('notifications.click', $notification->id)); ?>" style="display: block; padding: 12px 15px; border-bottom: 1px solid #eee; text-decoration: none; color: #333; background: <?php echo e($notification->read_at === null ? '#f8f9fa' : 'white'); ?>; transition: background 0.2s;">
                 <div style="font-size: 13px; line-height: 1.4;">
-                    <?php if($notification->read_at === null): ?> <span style="display:inline-block; width:8px; height:8px; background:#e74c3c; border-radius:50%; margin-right:5px;"></span> <?php endif; ?>
-                    <?php echo e($notification->data['message']); ?>
+                    <?php if($notification->read_at === null): ?> 
+                        <span style="display:inline-block; width:8px; height:8px; background:#e74c3c; border-radius:50%; margin-right:5px;"></span> 
+                    <?php endif; ?>
+                    <?php echo e($notification->data['message'] ?? 'New system notification'); ?>
 
                 </div>
-                <div style="font-size: 11px; color: #95a5a6; margin-top: 5px;"><?php echo e($notification->created_at->diffForHumans()); ?></div>
+                <div style="font-size: 11px; color: #95a5a6; margin-top: 5px;">
+                    <?php echo e($notification->created_at->diffForHumans()); ?>
+
+                </div>
             </a>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
             <div style="padding: 20px; text-align: center; color: #7f8c8d; font-size: 13px;">
@@ -163,4 +167,26 @@
             </div>
         <?php endif; ?>
     </div>
-</div><?php /**PATH C:\Users\User\3D\3B\ipms-fixed\ipms-main\resources\views/components/sidebar.blade.php ENDPATH**/ ?>
+</div>
+
+<script>
+    // This script ensures the dropdown opens and closes perfectly when the bell is clicked
+    document.addEventListener('DOMContentLoaded', function() {
+        const bell = document.getElementById('notificationBell');
+        const dropdown = document.getElementById('notificationDropdown');
+        
+        if(bell && dropdown) {
+            bell.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (!dropdown.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        }
+    });
+</script><?php /**PATH C:\Users\User\3D\3B\ipms-fixed\ipms-main\resources\views/components/sidebar.blade.php ENDPATH**/ ?>
